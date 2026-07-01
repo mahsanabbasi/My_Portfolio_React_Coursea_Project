@@ -1,0 +1,136 @@
+import React, {useEffect} from "react";
+import { useFormik } from "formik";
+import {
+  Box,
+  Button,
+  FormControl,
+  FormErrorMessage,
+  FormLabel,
+  Heading,
+  Input,
+  Select,
+  Textarea,
+  VStack,
+} from "@chakra-ui/react";
+import * as Yup from 'yup';
+import FullScreenSection from "./FullScreenSection";
+import useSubmit from "../hooks/useSubmit";
+import {useAlertContext} from "../context/alertContext";
+
+
+const initialValues = {
+  firstName: "",
+  email: "",
+  type: "hireMe",
+  comment: ""
+}
+const LandingSection = () => {
+  const {isLoading, response, submit} = useSubmit();
+  const { onOpen } = useAlertContext();
+
+  const formik = useFormik({
+    initialValues,
+     onSubmit: (values, { resetForm }) => {
+      submit(
+        "https://example.com/contact",
+        values
+      );
+    },
+    validationSchema: Yup.object({
+      firstName: Yup.string().min(2).max(25).required("Please enter your name"),
+      email: Yup.string().email().required("Please enter your email"),
+      type: Yup.string().required("Please Select Enquiry type"),
+      comment: Yup.string().min(25, "Message should be at least 25 characters").required("Message is required"),
+    
+    }),
+  });
+
+   const { values, errors, touched, handleBlur, handleChange, handleSubmit } = formik;
+
+useEffect(() => {
+  if (response)
+  {
+    onOpen(response.type, response.message);
+    if (response.type === "success")
+    {
+      formik.resetForm();
+    }
+
+  }
+
+}, [response]) 
+
+
+  return (
+    <FullScreenSection
+      isDarkBackground
+      backgroundColor="#512DA8"
+      py={16}
+      spacing={8}
+    >
+      <VStack w="1024px" p={32} alignItems="flex-start">
+        <Heading as="h1" id="contactme-section">
+          Contact me
+        </Heading>
+        <Box p={6} rounded="md" w="100%">
+          <form onSubmit={handleSubmit}>
+            <VStack spacing={4}>
+              <FormControl isInvalid={touched.firstName && errors.firstName}>
+                <FormLabel htmlFor="firstName">Name</FormLabel>
+                <Input
+                  id="firstName"
+                  name="firstName"
+                  {...formik.getFieldProps("firstName")}
+                />
+                <FormErrorMessage>{errors.firstName}</FormErrorMessage>
+              </FormControl>
+              <FormControl isInvalid={touched.email && errors.email}>
+                <FormLabel htmlFor="email">Email Address</FormLabel>
+                <Input
+                  id="email"
+                  name="email"
+                  type="email"
+                  {...formik.getFieldProps("email")}
+                />
+                <FormErrorMessage>{errors.email}</FormErrorMessage>
+              </FormControl>
+              <FormControl
+                isInvalid={
+                  touched.type &&
+                  errors.type
+                }
+              > 
+                <FormLabel htmlFor="type">Type of enquiry</FormLabel>
+                <Select id="type" name="type" {...formik.getFieldProps("type")}>
+                  <option value="hireMe">Freelance project proposal</option>
+                  <option value="openSource">
+                    Open source consultancy session
+                  </option>
+                  <option value="other">Other</option>
+                </Select>
+                <FormErrorMessage>
+                   {errors.type}
+               </FormErrorMessage>
+              </FormControl>
+              <FormControl isInvalid={touched.comment && errors.comment}>
+                <FormLabel htmlFor="comment">Your message</FormLabel>
+                <Textarea
+                  id="comment"
+                  name="comment"
+                  height={250}
+                  {...formik.getFieldProps("comment")}
+                />
+                <FormErrorMessage>{errors.comment}</FormErrorMessage>
+              </FormControl>
+              <Button type="submit" colorScheme="purple" width="full" isLoading={isLoading} >
+                Submit
+              </Button>
+            </VStack>
+          </form>
+        </Box>
+      </VStack>
+    </FullScreenSection>
+  );
+};
+
+export default LandingSection;
